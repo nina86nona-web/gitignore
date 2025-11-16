@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Présentation 3D — Khanssaa El Gunnouni</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Space+Grotesk:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #030712;
+        --bg-soft: rgba(9, 15, 34, 0.78);
+        --accent: #ff7f4d;
+        --accent-soft: rgba(255, 127, 77, 0.25);
+        --text: #f5f4f0;
+        --text-dim: #c6cad8;
+        --shadow: rgba(1, 4, 15, 0.55);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #0f1730 0%, #02040b 60%);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      canvas#webgl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+      }
+
+      .overlay {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        padding: clamp(3rem, 6vw, 6rem) 1.5rem;
+        gap: 3rem;
+      }
+
+      header.hero {
+        padding-top: clamp(4rem, 10vh, 7rem);
+        padding-bottom: clamp(2rem, 7vh, 5rem);
+        text-align: center;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .hero__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      h1 {
+        font-family: "Space Grotesk", "Poppins", sans-serif;
+        font-size: clamp(2.4rem, 5vw, 3.6rem);
+        margin: 1.2rem 0;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      h1 span {
+        color: var(--accent);
+      }
+
+      .hero p {
+        font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+        margin: 0 auto;
+        max-width: 720px;
+        color: var(--text-dim);
+        line-height: 1.7;
+      }
+
+      .hero__scroll {
+        margin-top: 2rem;
+        font-size: 0.95rem;
+        color: var(--text-dim);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.4rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(13, 18, 35, 0.35);
+        backdrop-filter: blur(8px);
+      }
+
+      main.presentation {
+        margin: 0 auto;
+        width: min(1040px, 92vw);
+        display: grid;
+        place-items: center;
+      }
+
+      #slides {
+        position: relative;
+        width: min(960px, 90vw);
+        height: clamp(520px, 65vh, 640px);
+        perspective: 1600px;
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        padding: clamp(2.4rem, 4vw, 3.6rem);
+        border-radius: 32px;
+        background: var(--bg-soft);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 40px 120px var(--shadow);
+        backdrop-filter: blur(18px);
+        transform-style: preserve-3d;
+        transform: translate3d(120%, 0, -400px) rotateY(-36deg) scale(0.82);
+        opacity: 0;
+        transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+          opacity 0.6s ease;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .slide.active {
+        transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .slide.left {
+        transform: translate3d(-85%, 0, -240px) rotateY(30deg) scale(0.9);
+        opacity: 0.35;
+      }
+
+      .slide.right {
+        transform: translate3d(85%, 0, -240px) rotateY(-30deg) scale(0.9);
+        opacity: 0.35;
+      }
+
+      .slide h2 {
+        margin: 0;
+        font-family: "Space Grotesk", "Poppins", sans-serif;
+        font-size: clamp(1.9rem, 3vw, 2.4rem);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .slide h2 span {
+        color: var(--accent);
+      }
+
+      .slide p {
+        margin: 0;
+        color: var(--text-dim);
+        line-height: 1.75;
+        font-size: 1.05rem;
+      }
+
+      .slide ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .slide li {
+        position: relative;
+        padding-left: 1.8rem;
+        color: var(--text-dim);
+        line-height: 1.6;
+      }
+
+      .slide li::before {
+        content: "";
+        position: absolute;
+        top: 0.55rem;
+        left: 0.2rem;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--accent) 0%, #ffd86f 100%);
+        box-shadow: 0 0 12px rgba(255, 127, 77, 0.6);
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .tag {
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 0.88rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .quote {
+        margin: auto 0 0;
+        padding: 1.2rem 1.5rem;
+        border-left: 3px solid var(--accent);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 18px;
+        color: var(--text);
+        font-style: italic;
+        line-height: 1.6;
+      }
+
+      .controls {
+        margin-top: 2.4rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+
+      .controls button {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(12, 18, 32, 0.6);
+        color: var(--text);
+        font: inherit;
+        padding: 0.9rem 1.4rem;
+        border-radius: 14px;
+        cursor: pointer;
+        min-width: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        transition: transform 0.35s ease, border 0.35s ease,
+          background 0.35s ease;
+      }
+
+      .controls button:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.32);
+        background: rgba(20, 28, 48, 0.8);
+      }
+
+      .progress {
+        margin-top: 1.4rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.9rem;
+      }
+
+      .progress__dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.08);
+        transition: transform 0.35s ease, background 0.35s ease,
+          border 0.35s ease;
+      }
+
+      .progress__dot.active {
+        background: linear-gradient(135deg, var(--accent) 0%, #ffd86f 100%);
+        border-color: transparent;
+        box-shadow: 0 0 16px rgba(255, 127, 77, 0.55);
+        transform: scale(1.25);
+      }
+
+      footer.outro {
+        padding-bottom: clamp(3rem, 10vh, 6rem);
+        text-align: center;
+        color: var(--text-dim);
+        max-width: 880px;
+        margin: 0 auto;
+      }
+
+      footer.outro h3 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--text);
+      }
+
+      footer.outro p {
+        margin: 0 auto;
+        line-height: 1.8;
+        max-width: 640px;
+      }
+
+      footer.outro .cta {
+        margin-top: 2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.9rem 1.8rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(12, 18, 32, 0.6);
+        color: var(--text);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 768px) {
+        header.hero {
+          padding-top: 4rem;
+          gap: 1.8rem;
+        }
+
+        #slides {
+          height: auto;
+          min-height: 520px;
+        }
+
+        .slide {
+          position: relative;
+          transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+          opacity: 0;
+          border-radius: 28px;
+        }
+
+        .slide.active {
+          opacity: 1;
+        }
+
+        .slide.left,
+        .slide.right {
+          display: none;
+        }
+
+        .controls button {
+          min-width: 120px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="webgl"></canvas>
+    <header class="overlay hero">
+      <div class="hero__badge">Présentation 3D • Moi-Même</div>
+      <h1>
+        Bonjour à tous, je suis <span>Khanssaa El Gunnouni</span>
+      </h1>
+      <p>
+        Collégienne de 15 ans à Casablanca, passionnée par les films, la lecture
+        et la découverte du monde. Cette expérience immersive partage mon
+        histoire, mes qualités et le rêve qui me guide vers le ciel.
+      </p>
+      <div class="hero__scroll">Glissez, cliquez ou utilisez les flèches</div>
+    </header>
+
+    <main class="overlay presentation">
+      <section id="slides"></section>
+      <nav class="controls" aria-label="Navigation entre les scènes">
+        <button id="prev" type="button">⬅️ Précédent</button>
+        <button id="next" type="button">Suivant ➡️</button>
+      </nav>
+      <div class="progress" aria-hidden="true"></div>
+    </main>
+
+    <footer class="overlay outro">
+      <h3>Merci de votre attention ✈️</h3>
+      <p>
+        J'espère que cette présentation 3D vous a permis de mieux me connaître
+        et de ressentir l'énergie qui me pousse vers mon rêve de devenir
+        pilote. Poser des questions, c'est déjà embarquer avec moi dans cette
+        aventure.
+      </p>
+      <div class="cta">Des questions ? Je suis prête !</div>
+    </footer>
+
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.164/build/three.module.js";
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById("webgl"),
+        antialias: true,
+        alpha: true,
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x02040b, 0.035);
+
+      const camera = new THREE.PerspectiveCamera(
+        55,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        120
+      );
+      camera.position.set(0, 1.6, 6.5);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+      scene.add(ambient);
+
+      const point = new THREE.PointLight(0xff7f4d, 1.8, 24);
+      point.position.set(4, 6, 6);
+      scene.add(point);
+
+      const coolPoint = new THREE.PointLight(0x5ad6ff, 1.4, 18);
+      coolPoint.position.set(-6, -4, -4);
+      scene.add(coolPoint);
+
+      const orbsGroup = new THREE.Group();
+      scene.add(orbsGroup);
+
+      const orbGeometry = new THREE.SphereGeometry(0.4, 32, 32);
+      const qualities = [
+        { label: "Créativité", color: 0xff7f4d, orbit: 2.2 },
+        { label: "Persévérance", color: 0xffbb66, orbit: 3.1 },
+        { label: "Empathie", color: 0x7ad3ff, orbit: 3.8 },
+        { label: "Curiosité", color: 0xff6fe8, orbit: 2.9 },
+      ];
+
+      const orbiters = qualities.map((quality, index) => {
+        const material = new THREE.MeshPhongMaterial({
+          color: quality.color,
+          emissive: quality.color,
+          emissiveIntensity: 0.25,
+          shininess: 80,
+        });
+        const mesh = new THREE.Mesh(orbGeometry, material);
+        mesh.userData = { ...quality, angle: (Math.PI * 2 * index) / qualities.length };
+        orbsGroup.add(mesh);
+        return mesh;
+      });
+
+      const ringGeometry = new THREE.RingGeometry(1.8, 2, 64, 1);
+      const ringMaterial = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.07,
+      });
+      const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+      ring.rotation.x = Math.PI / 2;
+      scene.add(ring);
+
+      const starGeometry = new THREE.BufferGeometry();
+      const starCount = 500;
+      const starPositions = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPositions[i * 3] = (Math.random() - 0.5) * 40;
+        starPositions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+        starPositions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+      }
+      starGeometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(starPositions, 3)
+      );
+      const starsMaterial = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.08,
+        transparent: true,
+        opacity: 0.8,
+      });
+      const starField = new THREE.Points(starGeometry, starsMaterial);
+      scene.add(starField);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      window.addEventListener("pointermove", (event) => {
+        const x = (event.clientX / window.innerWidth) * 2 - 1;
+        const y = (event.clientY / window.innerHeight) * 2 - 1;
+        mouseX = x * 0.9;
+        mouseY = y * 0.6;
+      });
+
+      const clock = new THREE.Clock();
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        orbsGroup.rotation.y += 0.0035;
+        ring.rotation.z = elapsed * 0.15;
+        starField.rotation.y += 0.0008;
+
+        orbiters.forEach((orb, idx) => {
+          const data = orb.userData;
+          const angularSpeed = 0.2 + idx * 0.05;
+          data.angle += 0.0018 + angularSpeed * 0.0004;
+          const radius = data.orbit + Math.sin(elapsed * 0.6 + idx) * 0.2;
+          orb.position.set(
+            Math.cos(data.angle) * radius,
+            Math.sin(elapsed * 0.8 + idx) * 0.6,
+            Math.sin(data.angle) * radius
+          );
+          orb.material.emissiveIntensity = 0.22 + Math.abs(Math.sin(elapsed + idx)) * 0.35;
+        });
+
+        camera.position.x += (mouseX * 3 - camera.position.x) * 0.04;
+        camera.position.y += (1.4 + mouseY * 2 - camera.position.y) * 0.04;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      };
+      animate();
+
+      window.addEventListener("resize", () => {
+        const { innerWidth, innerHeight } = window;
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      });
+
+      const slidesData = [
+        {
+          title: "Mon Portrait",
+          accent: "Casablanca, Maroc",
+          description:
+            "Je suis une collégienne curieuse et enthousiaste, en 3ème année, qui aime autant explorer les souks colorés de Casablanca que plonger dans un bon roman ou découvrir un nouveau film.",
+          tags: ["15 ans", "Curiosité", "Culture marocaine"],
+          quote:
+            "Chaque journée est une occasion d'apprendre, d'imaginer et de partager mon univers avec les autres.",
+        },
+        {
+          title: "Mes Qualités",
+          accent: "Forces quotidiennes",
+          description:
+            "Ces trois qualités me définissent et me motivent à donner le meilleur de moi-même à l'école, avec mes amis et ma famille.",
+          bullets: [
+            "Créativité : j'adore vivre de nouvelles expériences et trouver des solutions originales.",
+            "Persévérance : je n'abandonne pas, même face aux révisions difficiles.",
+            "Empathie : je sais écouter et soutenir les personnes qui m'entourent.",
+          ],
+          tags: ["Créativité", "Persévérance", "Empathie"],
+          quote:
+            "Mes qualités sont mes moteurs : elles me poussent à regarder plus loin que l'horizon.",
+        },
+        {
+          title: "Mon Rêve",
+          accent: "Piloter le ciel",
+          description:
+            "Depuis petite, je rêve de piloter des avions, de découvrir la planète depuis le ciel et de relier les gens entre eux.",
+          bullets: [
+            "Piloter des avions commerciaux ou privés pour faire voyager les passagers.",
+            "Travailler dans une grande compagnie aérienne internationale.",
+            "Explorer le monde d'en haut et vivre des aventures sans limites.",
+          ],
+          tags: ["Voyage", "Précision", "Ambition"],
+          quote: "Je vois le cockpit comme une fenêtre ouverte sur le monde.",
+        },
+        {
+          title: "Pourquoi ce métier ?",
+          accent: "Un défi passionnant",
+          description:
+            "Devenir pilote réunit tout ce que j'aime : l'aventure, la rigueur, la responsabilité et la confiance des passagers.",
+          bullets: [
+            "L'avion est un lieu où je peux mettre ma créativité au service de solutions techniques.",
+            "La formation est exigeante, mais ma persévérance est prête à relever le défi.",
+            "Être proche des passagers demande de l'empathie pour assurer confort et sécurité.",
+          ],
+          tags: ["Détermination", "Sens du service", "Courage"],
+          quote:
+            "Relier les personnes et les cultures, c'est ma façon de rendre le monde plus grand et plus proche à la fois.",
+        },
+      ];
+
+      const slidesContainer = document.getElementById("slides");
+      const progressContainer = document.querySelector(".progress");
+      let currentIndex = 0;
+      let isTransitioning = false;
+
+      const createSlide = (data) => {
+        const article = document.createElement("article");
+        article.className = "slide";
+
+        const heading = document.createElement("h2");
+        heading.innerHTML = `${data.title} <span>• ${data.accent}</span>`;
+        article.appendChild(heading);
+
+        if (data.description) {
+          const desc = document.createElement("p");
+          desc.textContent = data.description;
+          article.appendChild(desc);
+        }
+
+        if (data.bullets) {
+          const list = document.createElement("ul");
+          data.bullets.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            list.appendChild(li);
+          });
+          article.appendChild(list);
+        }
+
+        if (data.tags) {
+          const tags = document.createElement("div");
+          tags.className = "tags";
+          data.tags.forEach((tagText) => {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = tagText;
+            tags.appendChild(tag);
+          });
+          article.appendChild(tags);
+        }
+
+        if (data.quote) {
+          const quote = document.createElement("div");
+          quote.className = "quote";
+          quote.textContent = data.quote;
+          article.appendChild(quote);
+        }
+
+        return article;
+      };
+
+      const slides = slidesData.map((slide) => {
+        const element = createSlide(slide);
+        slidesContainer.appendChild(element);
+        return element;
+      });
+
+      const dots = slidesData.map((_, index) => {
+        const dot = document.createElement("div");
+        dot.className = "progress__dot";
+        dot.dataset.index = index;
+        progressContainer.appendChild(dot);
+        dot.addEventListener("click", () => moveTo(index));
+        return dot;
+      });
+
+      const updateSlides = () => {
+        slides.forEach((slide, index) => {
+          slide.classList.remove("active", "left", "right");
+          if (index === currentIndex) {
+            slide.classList.add("active");
+          } else if (index === (currentIndex - 1 + slides.length) % slides.length) {
+            slide.classList.add("left");
+          } else if (index === (currentIndex + 1) % slides.length) {
+            slide.classList.add("right");
+          }
+        });
+
+        dots.forEach((dot, index) => {
+          dot.classList.toggle("active", index === currentIndex);
+        });
+      };
+
+      const moveTo = (targetIndex) => {
+        if (isTransitioning || targetIndex === currentIndex) return;
+        isTransitioning = true;
+        currentIndex = (targetIndex + slides.length) % slides.length;
+        updateSlides();
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 650);
+      };
+
+      const next = () => moveTo(currentIndex + 1);
+      const previous = () => moveTo(currentIndex - 1);
+
+      document.getElementById("next").addEventListener("click", next);
+      document.getElementById("prev").addEventListener("click", previous);
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          next();
+        }
+        if (event.key === "ArrowLeft") {
+          previous();
+        }
+      });
+
+      let wheelTimeout;
+      window.addEventListener(
+        "wheel",
+        (event) => {
+          clearTimeout(wheelTimeout);
+          wheelTimeout = setTimeout(() => {
+            if (Math.abs(event.deltaY) < 24) return;
+            if (event.deltaY > 0) {
+              next();
+            } else {
+              previous();
+            }
+          }, 40);
+        },
+        { passive: true }
+      );
+
+      let touchStartX = null;
+      let touchStartY = null;
+
+      window.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.screenX;
+        touchStartY = touch.screenY;
+      });
+
+      window.addEventListener("touchend", (event) => {
+        if (touchStartX === null || touchStartY === null) return;
+        const touch = event.changedTouches[0];
+        const deltaX = touch.screenX - touchStartX;
+        const deltaY = touch.screenY - touchStartY;
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
+          if (deltaX < 0) {
+            next();
+          } else {
+            previous();
+          }
+        }
+        touchStartX = null;
+        touchStartY = null;
+      });
+
+      updateSlides();
+    </script>
+  </body>
+</html>
